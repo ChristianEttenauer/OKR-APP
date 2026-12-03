@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{% if key_result %}Edit Key Result{% else %}New Key Result{% endif %} - OKR Tracker{% endblock %}
+{% block content %}
+  <p><a href="{{ url_for('main.objective_detail', objective_id=objective.id) }}">&larr; {{ objective.title }}</a></p>
+  <h1 class="h4 mb-3">{% if key_result %}Edit Key Result{% else %}New Key Result{% endif %}</h1>
+  <form method="post" class="col-lg-6">
+    <div class="mb-3">
+      <label class="form-label" for="description">Description</label>
+      <input class="form-control" id="description" name="description" placeholder="e.g. Increase NPS from 30 to 50" required
+             value="{{ values.get('description', '') }}">
+    </div>
+    <div class="mb-3">
+      <label class="form-label" for="unit">Unit</label>
+      <input class="form-control" id="unit" name="unit" placeholder="e.g. %, $, users"
+             value="{{ values.get('unit', '') }}">
+    </div>
+    <div class="row">
+      <div class="col mb-3">
+        <label class="form-label" for="start_value">Start value</label>
+        <input class="form-control" id="start_value" type="number" step="any" name="start_value" required
+               value="{{ values.get('start_value', 0) }}">
+      </div>
+      <div class="col mb-3">
+        <label class="form-label" for="target_value">Target value</label>
+        <input class="form-control" id="target_value" type="number" step="any" name="target_value" required
+               value="{{ values.get('target_value', '') }}">
+      </div>
+      {% if not key_result %}
+        <div class="col mb-3">
+          <label class="form-label" for="current_value">Current value</label>
+          <input class="form-control" id="current_value" type="number" step="any" name="current_value"
+                 value="{{ values.get('current_value', values.get('start_value', 0)) }}">
+        </div>
+      {% endif %}
+    </div>
+    {% if key_result %}
+      <p class="form-text text-muted">Use the "Record check-in" form on the key result page to update the current value over time.</p>
+    {% endif %}
+    <button class="btn btn-primary" type="submit">Save Key Result</button>
+    <a class="btn btn-link" href="{{ url_for('main.objective_detail', objective_id=objective.id) }}">Cancel</a>
+  </form>
+{% endblock %}

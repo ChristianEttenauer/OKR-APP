@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}{{ kr.description }} - OKR Tracker{% endblock %}
+{% block content %}
+  <p><a href="{{ url_for('main.objective_detail', objective_id=kr.objective_id) }}">&larr; {{ kr.objective.title }}</a></p>
+
+  <div class="d-flex justify-content-between align-items-start mb-2">
+    <h1 class="h4 mb-0">{{ kr.description }}</h1>
+    <span class="badge {{ status_badge_class(kr.status) }}">{{ kr.status }}</span>
+  </div>
+
+  <div class="progress mb-2" style="height: 10px;">
+    <div class="progress-bar" role="progressbar" style="width: {{ kr.progress_percent }}%;"></div>
+  </div>
+  <p class="text-muted">
+    {{ kr.progress_percent }}% &middot; {{ kr.current_value }} / {{ kr.target_value }} {{ kr.unit }}
+    (started at {{ kr.start_value }} {{ kr.unit }})
+  </p>
+  <p>
+    <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('main.edit_key_result', kr_id=kr.id) }}">Edit</a>
+  </p>
+
+  <div class="row">
+    <div class="col-lg-5">
+      <h2 class="h5">Record check-in</h2>
+      <form method="post" action="{{ url_for('main.add_checkin', kr_id=kr.id) }}">
+        <div class="mb-3">
+          <label class="form-label" for="value">Current value</label>
+          <input class="form-control" id="value" type="number" step="any" name="value" required value="{{ kr.current_value }}">
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="confidence">Confidence (1 = off track, 10 = highly confident)</label>
+          <input class="form-control" id="confidence" type="number" min="1" max="10" name="confidence" required value="{{ kr.latest_confidence or 5 }}">
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="note">Note</label>
+          <textarea class="form-control" id="note" name="note" rows="2" placeholder="What changed since the last check-in?"></textarea>
+        </div>
+        <button class="btn btn-primary" type="submit">Save Check-in</button>
+      </form>
+    </div>
+    <div class="col-lg-7">
+      <h2 class="h5">History</h2>
+      {% if not kr.checkins %}
+        <p class="text-muted">No check-ins yet.</p>
+      {% else %}
+        <ul class="list-group">
+          {% for c in kr.checkins %}
+            <li class="list-group-item">
+              <div class="d-flex justify-content-between">
+                <strong>{{ c.value }} {{ kr.unit }}</strong>
+                <span class="text-muted small">{{ c.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+              </div>
+              <div class="small text-muted">Confidence: {{ c.confidence }}/10</div>
+              {% if c.note %}<div class="small">{{ c.note }}</div>{% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}
