@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - OKR Tracker{% endblock %}
+{% block content %}
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Cycles</h1>
+    <a class="btn btn-primary" href="{{ url_for('main.new_cycle') }}">+ New Cycle</a>
+  </div>
+
+  {% if not cycles %}
+    <p class="text-muted">No cycles yet. Create your first OKR cycle (e.g. "Q3 2026") to get started.</p>
+  {% else %}
+    <div class="row row-cols-1 row-cols-md-2 g-4">
+      {% for cycle in cycles %}
+        <div class="col">
+          <div class="card h-100 {% if cycle.is_closed %}border-secondary{% endif %}">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start">
+                <h2 class="h5 card-title">
+                  <a href="{{ url_for('main.cycle_detail', cycle_id=cycle.id) }}">{{ cycle.name }}</a>
+                </h2>
+                {% if cycle.is_closed %}
+                  <span class="badge bg-secondary">Closed</span>
+                {% else %}
+                  <span class="badge bg-success">Active</span>
+                {% endif %}
+              </div>
+              <p class="card-subtitle text-muted small mb-2">
+                {{ cycle.start_date.isoformat() }} &rarr; {{ cycle.end_date.isoformat() }}
+              </p>
+              <div class="progress mb-2" style="height: 8px;">
+                <div class="progress-bar" role="progressbar" style="width: {{ cycle.progress_percent }}%;"></div>
+              </div>
+              <p class="small text-muted mb-0">{{ cycle.progress_percent }}% average progress &middot; {{ cycle.objectives|length }} objective(s)</p>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endblock %}

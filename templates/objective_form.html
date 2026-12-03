@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{% if objective %}Edit Objective{% else %}New Objective{% endif %} - OKR Tracker{% endblock %}
+{% block content %}
+  <p><a href="{{ url_for('main.cycle_detail', cycle_id=cycle.id) }}">&larr; {{ cycle.name }}</a></p>
+  <h1 class="h4 mb-3">{% if objective %}Edit Objective{% else %}New Objective{% endif %}</h1>
+  <form method="post" class="col-lg-6">
+    <div class="mb-3">
+      <label class="form-label" for="title">Title</label>
+      <input class="form-control" id="title" name="title" placeholder="e.g. Delight our customers" required
+             value="{{ values.get('title', '') }}">
+    </div>
+    <div class="mb-3">
+      <label class="form-label" for="description">Description</label>
+      <textarea class="form-control" id="description" name="description" rows="3">{{ values.get('description', '') }}</textarea>
+    </div>
+    <div class="mb-3">
+      <label class="form-label" for="owner">Owner</label>
+      <input class="form-control" id="owner" name="owner" placeholder="e.g. Jane Doe"
+             value="{{ values.get('owner', '') }}">
+    </div>
+    <button class="btn btn-primary" type="submit">Save Objective</button>
+    <a class="btn btn-link" href="{{ url_for('main.cycle_detail', cycle_id=cycle.id) }}">Cancel</a>
+  </form>
+{% endblock %}

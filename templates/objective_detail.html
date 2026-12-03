@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}{{ objective.title }} - OKR Tracker{% endblock %}
+{% block content %}
+  <p><a href="{{ url_for('main.cycle_detail', cycle_id=objective.cycle_id) }}">&larr; {{ objective.cycle.name }}</a></p>
+
+  <div class="d-flex justify-content-between align-items-start mb-2">
+    <div>
+      <h1 class="h3 mb-1">{{ objective.title }}</h1>
+      {% if objective.owner %}<p class="text-muted mb-0">Owner: {{ objective.owner }}</p>{% endif %}
+    </div>
+    <div class="text-end">
+      <span class="badge {{ status_badge_class(objective.status) }} mb-2 d-inline-block">{{ objective.status }}</span><br>
+      <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('main.edit_objective', objective_id=objective.id) }}">Edit</a>
+      <form class="d-inline" method="post" action="{{ url_for('main.delete_objective', objective_id=objective.id) }}"
+            onsubmit="return confirm('Delete this objective and all its key results?');">
+        <button class="btn btn-outline-danger btn-sm" type="submit">Delete</button>
+      </form>
+    </div>
+  </div>
+
+  {% if objective.description %}<p>{{ objective.description }}</p>{% endif %}
+
+  <div class="progress mb-4" style="height: 10px;">
+    <div class="progress-bar" role="progressbar" style="width: {{ objective.progress_percent }}%;"></div>
+  </div>
+
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <h2 class="h5 mb-0">Key Results</h2>
+    <a class="btn btn-primary btn-sm" href="{{ url_for('main.new_key_result', objective_id=objective.id) }}">+ New Key Result</a>
+  </div>
+
+  {% if not objective.key_results %}
+    <p class="text-muted">No key results yet. Add a measurable key result for this objective.</p>
+  {% else %}
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>Key Result</th>
+            <th>Progress</th>
+            <th>Current / Target</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for kr in objective.key_results %}
+            <tr>
+              <td><a href="{{ url_for('main.key_result_detail', kr_id=kr.id) }}">{{ kr.description }}</a></td>
+              <td style="min-width: 160px;">
+                <div class="progress" style="height: 8px;">
+                  <div class="progress-bar" role="progressbar" style="width: {{ kr.progress_percent }}%;"></div>
+                </div>
+                <span class="small text-muted">{{ kr.progress_percent }}%</span>
+              </td>
+              <td>{{ kr.current_value }} / {{ kr.target_value }} {{ kr.unit }}</td>
+              <td><span class="badge {{ status_badge_class(kr.status) }}">{{ kr.status }}</span></td>
+              <td class="text-end">
+                <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('main.edit_key_result', kr_id=kr.id) }}">Edit</a>
+                <form class="d-inline" method="post" action="{{ url_for('main.delete_key_result', kr_id=kr.id) }}"
+                      onsubmit="return confirm('Delete this key result?');">
+                  <button class="btn btn-outline-danger btn-sm" type="submit">Delete</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+{% endblock %}

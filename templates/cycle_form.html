@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}New Cycle - OKR Tracker{% endblock %}
+{% block content %}
+  <h1 class="h4 mb-3">New Cycle</h1>
+  <form method="post" class="col-lg-6">
+    <div class="mb-3">
+      <label class="form-label" for="name">Name</label>
+      <input class="form-control" id="name" name="name" placeholder="e.g. Q3 2026" required
+             value="{{ form.get('name', '') }}">
+    </div>
+    <div class="row">
+      <div class="col mb-3">
+        <label class="form-label" for="start_date">Start date</label>
+        <input class="form-control" id="start_date" type="date" name="start_date" required
+               value="{{ form.get('start_date', '') }}">
+      </div>
+      <div class="col mb-3">
+        <label class="form-label" for="end_date">End date</label>
+        <input class="form-control" id="end_date" type="date" name="end_date" required
+               value="{{ form.get('end_date', '') }}">
+      </div>
+    </div>
+    <button class="btn btn-primary" type="submit">Save Cycle</button>
+    <a class="btn btn-link" href="{{ url_for('main.index') }}">Cancel</a>
+  </form>
+{% endblock %}
